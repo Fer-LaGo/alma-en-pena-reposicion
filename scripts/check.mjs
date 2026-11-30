@@ -19,7 +19,9 @@ for(const center of DEMO.stores){
       const s=Retail.snapshot(filters);
       assert(monotonic(s.localRows,'localSales'));
       assert(monotonic(s.globalRows,'globalSales'));
-      assert.deepEqual([...ids(s.localRows)].sort(),[...ids(s.globalRows)].sort());
+      assert.deepEqual([...ids(s.localRows)].sort(),[...ids(s.globalRows.filter(p=>p.localSales>0))].sort());
+      assert(s.localRows.every(p=>p.localSales>0));
+      assert(s.globalRows.filter(p=>p.localSales===0).every(p=>p.localRank===null));
       for(const p of s.localRows){
         const directSales=sum(DEMO.stores.map(store=>p.records[store.id].sales[period]));
         assert.equal(p.globalSales,directSales,'ECI totals must sum the four stores, independently of selected center');
@@ -30,11 +32,11 @@ for(const center of DEMO.stores){
       }
       assert.equal(s.totals.zeroStock,sum(s.zeroRows.map(p=>p.localStock)));
       assert(s.zeroRows.every(p=>p.localSales===0&&p.localStock>0));
-      assert.deepEqual([...ids(s.zeroRows)].sort(),[...ids(s.localRows.filter(p=>p.localSales===0&&p.localStock>0))].sort());
+      assert.deepEqual([...ids(s.zeroRows)].sort(),[...ids(s.globalRows.filter(p=>p.localSales===0&&p.localStock>0))].sort());
       assert(monotonic(s.stockRows,'localStock'));
       assert(s.stockRows.every(p=>p.localStock>0));
       assert.equal(s.totals.localStock,sum(s.stockRows.map(p=>sum(Object.values(p.records[center.id].stock)))));
-      assert.equal(s.totals.tnStock,sum(s.stockRows.map(p=>sum(Object.values(p.tn)))));
+      assert.equal(s.totals.tnStock,sum(s.globalRows.map(p=>sum(Object.values(p.tn)))));
       const asc=Retail.snapshot({...filters,stockSort:'asc'});
       assert(monotonic(asc.stockRows,'localStock',true));
       assert.equal(asc.totals.localStock,s.totals.localStock);
@@ -54,6 +56,9 @@ assert(full.stockRows.some(p=>p.localSales===0),'Mi stock must include zero sell
 const diagonal=Retail.snapshot({...base,center:'diagonal'});
 assert(diagonal.localRows.some(p=>p.id==='61843'&&p.localSales>0));
 assert(!diagonal.stockRows.some(p=>p.id==='61843'),'Stock view must exclude sold-out articles even when they sold');
+assert(diagonal.totals.tnStock>sum(diagonal.stockRows.map(p=>p.tnStock)),'TN totals include filtered articles without local stock, as in the draft');
+assert.deepEqual(Array.from(Retail.familyOptions({...base,section:'Textil',season:'OI 2026'})),['Pañuelos','Vestidos']);
+assert.deepEqual(Array.from(Retail.familyOptions({...base,section:'Calzado',season:'PV 2026'})),['Planos','Tacones']);
 assert.deepEqual(ids(Retail.snapshot({...base,period:'yesterday'}).stockRows),ids(full.stockRows),'Inventory must not depend on sales period');
 for(const p of DEMO.products){
   assert(fs.existsSync('dist'+p.image));
@@ -78,6 +83,17 @@ for(const [view,firstLabel] of [['center','Posición mi centro'],['eci','Posici�
 const stockHtml=vm.runInContext("view='stock';productCard(Retail.snapshot(filters).stockRows[0])",context);
 assert(!/Posición|Vendidas|rank-pair/.test(stockHtml));
 assert(/Stock mi centro/.test(stockHtml)&&/Stock TN/.test(stockHtml));
+assert(stockHtml.includes('<details class="inline-sizes">')&&stockHtml.includes('<summary>Ver tallas</summary>'));
+assert(!stockHtml.includes('inline-lookup'));
+const zeroHtml=vm.runInContext("view='zero';productCard(Retail.snapshot(filters).zeroRows[0])",context);
+assert(zeroHtml.includes('0 ventas')&&!zeroHtml.includes('undefined')&&!zeroHtml.includes('#null'));
+assert(zeroHtml.includes('inline-lookup'));
+const eciHtml=vm.runInContext("view='eci';productCard(Retail.snapshot(filters).globalRows[0])",context);
+assert(eciHtml.includes('Vendidas en mi centro')&&eciHtml.includes('Vendidas en ECI'));
+assert(eciHtml.indexOf('consult-picture')<eciHtml.indexOf('rank-pair'),'Draft places image before the two rank tiles');
+assert(eciHtml.includes('<th scope="col">Talla</th><th scope="col">Mi centro</th><th scope="col">TN</th>'));
+const contact=vm.runInContext("contactMarkup(DEMO.stores[1].contact,'64010','37')",context);
+assert(contact.includes('Contacto de ejemplo · no operativo')&&contact.includes('goya@eci.example'));
 for(const file of ['app.js','demo-data.js','retail-core.js','index.html'])assert(!/reponer|reposición|traspaso|data-qty|aep-plans|aprobar/i.test(fs.readFileSync('dist/'+file,'utf8')),'Removed workflows must not remain in shipped application');
 console.log('PASS · 4 centros × 3 periodos × 6 selecciones: filtros combinados, posiciones comparables, empates, totales, cero ventas, orden stock, tallas y ventas del modelo completo.');
-console.log('PASS · 4 pestañas, orientación de posiciones y Mi stock sin ventas ni ranking.');
+console.log('PASS · Borrador Davina: Mi centro solo con ventas, etiqueta 0 ventas, totales TN de todo el filtro, familia dependiente, doble cifra de venta ECI y consultas desplegables por ficha.');

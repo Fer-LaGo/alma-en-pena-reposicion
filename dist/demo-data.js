@@ -1,9 +1,9 @@
 /* All commercial data is synthetic. Catalog names and photographs are real. */
 window.DEMO = (() => {
   const stores = [
-    {id:'castellana',name:'ECI · Castellana',city:'Madrid',stockDate:'30/11/2026 · 09:00',contact:null},
-    {id:'goya',name:'ECI · Goya',city:'Madrid',stockDate:'30/11/2026 · 08:45',contact:null},
-    {id:'diagonal',name:'ECI · Diagonal',city:'Barcelona',stockDate:'30/11/2026 · 08:30',contact:null},
+    {id:'castellana',name:'ECI · Castellana',city:'Madrid',stockDate:'30/11/2026 · 09:00',contact:{email:'castellana@eci.example',isDemo:true}},
+    {id:'goya',name:'ECI · Goya',city:'Madrid',stockDate:'30/11/2026 · 08:45',contact:{email:'goya@eci.example',isDemo:true}},
+    {id:'diagonal',name:'ECI · Diagonal',city:'Barcelona',stockDate:'30/11/2026 · 08:30',contact:{email:'diagonal@eci.example',isDemo:true}},
     {id:'nervion',name:'ECI · Nervión',city:'Sevilla',stockDate:'30/11/2026 · 08:50',contact:null}
   ];
   // Season, section, family, material and color are illustrative assignments.

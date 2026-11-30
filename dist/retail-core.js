@@ -20,13 +20,15 @@ window.Retail = (() => {
     const period=['yesterday','week','season'].includes(filters.period)?filters.period:'week';
     const localSales=p=>p.records[center.id].sales[period];
     const globalSales=p=>sum(DEMO.stores.map(s=>p.records[s.id].sales[period]));
-    const local=rankBy(products,localSales),global=rankBy(products,globalSales);
-    const enrich=p=>({...p,localSales:localSales(p),globalSales:globalSales(p),localStock:stockTotal(p.records[center.id].stock),tnStock:stockTotal(p.tn),localRank:local.positions[p.id],globalRank:global.positions[p.id]});
+    const local=rankBy(products.filter(p=>localSales(p)>0),localSales),global=rankBy(products,globalSales);
+    const enrich=p=>({...p,localSales:localSales(p),globalSales:globalSales(p),localStock:stockTotal(p.records[center.id].stock),tnStock:stockTotal(p.tn),localRank:local.positions[p.id]??null,globalRank:global.positions[p.id]});
     const localRows=local.ordered.map(enrich),globalRows=global.ordered.map(enrich);
-    const zeroRows=localRows.filter(p=>p.localSales===0&&p.localStock>0);
-    const stockRows=localRows.filter(p=>p.localStock>0).sort((a,b)=>(filters.stockSort==='asc'?a.localStock-b.localStock:b.localStock-a.localStock)||a.id.localeCompare(b.id));
-    return {center,period,products,localRows,globalRows,zeroRows,stockRows,totals:{localSales:sum(localRows.map(p=>p.localSales)),globalSales:sum(localRows.map(p=>p.globalSales)),localStock:sum(stockRows.map(p=>p.localStock)),tnStock:sum(stockRows.map(p=>p.tnStock)),zeroStock:sum(zeroRows.map(p=>p.localStock))}};
+    const zeroRows=globalRows.filter(p=>p.localSales===0&&p.localStock>0);
+    const stockRows=globalRows.filter(p=>p.localStock>0).sort((a,b)=>(filters.stockSort==='asc'?a.localStock-b.localStock:b.localStock-a.localStock)||a.id.localeCompare(b.id));
+    // Draft: totals cover all filtered catalog items, including TN-only availability.
+    return {center,period,products,localRows,globalRows,zeroRows,stockRows,totals:{localSales:sum(globalRows.map(p=>p.localSales)),globalSales:sum(globalRows.map(p=>p.globalSales)),localStock:sum(globalRows.map(p=>p.localStock)),tnStock:sum(globalRows.map(p=>p.tnStock)),zeroStock:sum(zeroRows.map(p=>p.localStock))}};
   }
+  function familyOptions(filters){return [...new Set(DEMO.products.filter(p=>(!filters.season||filters.season==='Todas'||p.season===filters.season)&&(!filters.section||filters.section==='Todas'||p.section===filters.section)).map(p=>p.family))].sort((a,b)=>a.localeCompare(b,'es'));}
   // Full-model sales include every color, independently of the active color filter.
   function modelSales(modelId,center,period,products=DEMO.products) {
     return sum(products.filter(p=>p.modelId===modelId).map(p=>p.records[center].sales[period]));
@@ -36,5 +38,5 @@ window.Retail = (() => {
     if(!product||!product.sizes.includes(size))return [];
     return DEMO.stores.filter(s=>s.id!==filters.center).map(s=>({...s,units:product.records[s.id].stock[size]||0,modelSales:modelSales(product.modelId,s.id,filters.period)})).filter(s=>s.units>0).sort((a,b)=>b.units-a.units||a.name.localeCompare(b.name));
   }
-  return Object.freeze({sum,stockTotal,normalize,filteredProducts,rankBy,snapshot,modelSales,otherCenters});
+  return Object.freeze({sum,stockTotal,normalize,filteredProducts,rankBy,snapshot,modelSales,otherCenters,familyOptions});
 })();

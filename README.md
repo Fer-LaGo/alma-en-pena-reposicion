@@ -10,12 +10,12 @@ Acceso visual de demo: **Davina** / **Alma en pena**. Se conserva el acceso soli
 
 ## Cuatro vistas
 
-1. **Mi centro:** orden por unidades vendidas en el centro; posición local a la izquierda y ECI a la derecha.
-2. **Ranking ECI:** suma de ventas en los cuatro centros de la muestra; posición ECI a la izquierda y local a la derecha.
+1. **Mi centro:** solo artículos con ventas, ordenados por unidades vendidas en el centro; posición local a la izquierda y ECI a la derecha. Goya es el centro inicial en un navegador nuevo, como en el borrador.
+2. **Ranking ECI:** suma de ventas en los cuatro centros de la muestra; posición ECI a la izquierda y local a la derecha. Muestra ventas locales y generales. Los artículos sin ventas locales muestran `0 ventas`, sin número de posición local.
 3. **0 ventas con stock:** ventas cero en el periodo y stock positivo en el centro. Total de unidades en stock de esos artículos.
-4. **Mi stock:** artículos con stock positivo en el centro, incluidos los que no vendieron. Sin cifras de ventas ni posiciones. Orden por mayor/menor stock. Totales del centro y TN sobre los mismos artículos visibles.
+4. **Mi stock:** artículos con stock positivo en el centro, incluidos los que no vendieron. Sin cifras de ventas ni posiciones. Orden por mayor/menor stock. El resumen suma todo el catálogo filtrado: TN incluye artículos agotados en el centro, como en el borrador.
 
-Filtros combinables de centro, temporada, sección Calzado/Textil, familia, material, color y búsqueda por referencia/modelo/color. No se reinician al cambiar de pestaña. Se recuerdan en `localStorage` bajo `aep-consulta-filters`; no se utilizan las listas del prototipo anterior.
+Filtros combinables de centro, temporada, sección Calzado/Textil, familia, material, color y búsqueda por referencia/modelo/color. Familia depende de temporada y sección; se restablece a Todas si deja de ser válida. No se reinician al cambiar de pestaña. Se recuerdan en `localStorage` bajo `aep-consulta-filters`; no se utilizan las listas del prototipo anterior.
 
 Periodos: ayer (29/11/2026), últimos siete días (23–29/11/2026, por defecto), acumulado de cada temporada hasta su cierre disponible. El inventario tiene fecha independiente. El filtro de periodo no altera Mi stock.
 
@@ -23,7 +23,7 @@ Periodos: ayer (29/11/2026), últimos siete días (23–29/11/2026, por defecto)
 
 Ambas posiciones se calculan sobre **exactamente el mismo universo filtrado**, incluyendo la búsqueda. Empates de competición: 1, 2, 2, 4. La referencia estabiliza el orden de los empatados. Cambiar el centro no cambia el ranking general ECI si se conservan los filtros de producto y periodo.
 
-Ver tallas muestra Talla / Mi centro / TN y sus totales. En las vistas de ventas se puede buscar una talla en los otros centros: solo muestra centros con unidades positivas, su fecha de inventario y las ventas del **modelo completo, todos sus colores**, en el periodo seleccionado. No son ventas de esa talla. Los contactos solo se muestran si existen en la fuente; no se han facilitado contactos reales.
+Ver tallas se despliega dentro de cada ficha y muestra Talla / Mi centro / TN y sus totales. En las vistas de ventas hay otro desplegable independiente para buscar una talla en otros centros: solo muestra centros con unidades positivas, su fecha de inventario y las ventas del **modelo completo, todos sus colores**, en el periodo seleccionado. No son ventas de esa talla. La talla agotada aquí se selecciona inicialmente si existe. Los contactos `@eci.example` del borrador se muestran como ejemplos no operativos; no se han facilitado contactos reales.
 
 TN es una fuente de inventario separada de ECI, ilustrada con datos sintéticos. No se deduce su significado operativo ni se calcula sumando centros ECI.
 
@@ -33,7 +33,7 @@ Nombres, fotos y enlaces proceden del catálogo público de https://almaenpena.c
 
 **Todos los datos comerciales son simulados**: ventas, inventario del centro y TN, temporadas, materiales, colores y tallajes. Fecha de muestra fija: 30/11/2026. ECI representa únicamente los cuatro centros de ejemplo. No existe conexión con datos corporativos. No se incluyen datos privados ni contactos inventados.
 
-El HTML `Ranking_ECI_Draft.html` mencionado en la solicitud no estuvo disponible entre los adjuntos ni en las carpetas accesibles. Esta versión implementa los requisitos funcionales detallados en el mensaje; queda pendiente contrastar ese archivo cuando se facilite.
+Esta versión está contrastada con `Ranking_ECI_Draft.html`, recibido el 30/11/2026 dentro del ZIP enviado por Davina. El registro de correspondencias y decisiones está en `docs/DRAFT_ALIGNMENT.md`. Se conserva la identidad visual de Retail Studio y el catálogo real existente, en lugar de copiar los nombres y referencias ficticios D001–D008 del borrador.
 
 ## Código y validación
 
